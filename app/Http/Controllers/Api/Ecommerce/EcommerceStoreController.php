@@ -33,14 +33,14 @@ class EcommerceStoreController extends Controller
         $query = EcommerceStore::query()
             ->with('branch:id,area_id,code,name');
 
-        if (! $request->user()->hasRole('owner')) {
-            $query->whereHas('branch', function ($branchQuery) use ($request) {
-                $branchQuery->where(
-                    'area_id',
-                    $request->user()->area_id
-                );
-            });
-        }
+        if (! $request->user()->hasAnyRole(['owner', 'admin_assistant_area'])) {
+    $query->whereHas('branch', function ($branchQuery) use ($request) {
+        $branchQuery->where(
+            'area_id',
+            $request->user()->area_id
+        );
+    });
+}
 
         if ($request->filled('branch_id')) {
             $query->where('branch_id', $request->branch_id);

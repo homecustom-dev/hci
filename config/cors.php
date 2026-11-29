@@ -8,28 +8,22 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => [
-        // Management Frontend
-        'http://localhost:5173',
-        'http://127.0.0.1:5173',
+'allowed_origins' => [
+    // Management Frontend - Local
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
 
-        // Production Frontend
-        'http://localhost:5174',
-        'http://127.0.0.1:5174',
+    // Production Frontend - Local
+    'http://localhost:5174',
+    'http://127.0.0.1:5174',
 
-        // Network Frontend
-        'http://192.168.1.9:5173',
-        'http://192.168.1.9:5174',
+    // VPS Management / Production
+    'http://103.55.36.204',
 
-        // Ionic development
-        'http://localhost:8100',
-        'http://192.168.1.9:8100',
-
-        // Capacitor Android dan iOS
-        'https://localhost',
-        'http://localhost',
-        'capacitor://localhost',
-    ],
+    // Network Frontend
+    'http://192.168.1.9:5173',
+    'http://192.168.1.9:5174',
+],
 
     'allowed_origins_patterns' => [],
 

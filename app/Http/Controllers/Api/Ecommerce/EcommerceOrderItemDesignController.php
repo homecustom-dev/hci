@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\EcommerceOrder;
 use App\Models\EcommerceOrderItem;
 use App\Models\EcommerceOrderItemDesign;
+use App\Models\EcommerceOrderActivityType;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -198,14 +199,14 @@ class EcommerceOrderItemDesignController extends Controller
                 'max:15360',
             ],
 
-            'pin_size_mm' => [
-                'required',
-                'integer',
-                Rule::in([
-                    44,
-                    58,
-                ]),
-            ],
+'pin_size_mm' => [
+    'nullable',
+    'integer',
+    Rule::in([
+        44,
+        58,
+    ]),
+],
 
             'design_data' => [
                 'nullable',
@@ -325,8 +326,8 @@ class EcommerceOrderItemDesignController extends Controller
                         'design_image_path' =>
                             $newPath,
 
-                        'pin_size_mm' =>
-                            $validated['pin_size_mm'],
+'pin_size_mm' =>
+    $validated['pin_size_mm'] ?? null,
 
                         'design_data' =>
                             !empty(
@@ -400,21 +401,20 @@ class EcommerceOrderItemDesignController extends Controller
                         'proses_desain'
                     ) {
 
-                        $order->addHistory(
-                            newStatus: 'proses_desain',
+                        $activityType = EcommerceOrderActivityType::query()
+    ->where('code', 30)
+    ->where('is_active', true)
+    ->firstOrFail();
 
-                            activity:
-                                'design_started',
-
-                            previousStatus:
-                                $previousDesignStatus,
-
-                            description:
-                                'Design process started.',
-
-                            itemId:
-                                $lockedItem->id
-                        );
+$order->addHistory(
+    $activityType->id,
+    'proses_desain',
+    $previousDesignStatus,
+    'Design process started.',
+    null,
+    null,
+    $lockedItem->id
+);
                     }
 
                     return $design;
@@ -653,21 +653,20 @@ class EcommerceOrderItemDesignController extends Controller
                     'selesai'
                 ) {
 
-                    $order->addHistory(
-                        newStatus: 'selesai',
+                    $activityType = EcommerceOrderActivityType::query()
+    ->where('code', 40)
+    ->where('is_active', true)
+    ->firstOrFail();
 
-                        activity:
-                            'design_completed',
-
-                        previousStatus:
-                            $previousDesignStatus,
-
-                        description:
-                            'Design process completed and item is ready for production.',
-
-                        itemId:
-                            $lockedItem->id
-                    );
+$order->addHistory(
+    $activityType->id,
+    'selesai',
+    $previousDesignStatus,
+    'Design process completed and item is ready for production.',
+    null,
+    null,
+    $lockedItem->id
+);
                 }
 
                 /**
@@ -836,22 +835,20 @@ class EcommerceOrderItemDesignController extends Controller
             $newDesignStatus
         ) {
 
-            $order->addHistory(
-                newStatus:
-                    $newDesignStatus,
+            $activityType = EcommerceOrderActivityType::query()
+    ->where('code', 30)
+    ->where('is_active', true)
+    ->firstOrFail();
 
-                activity:
-                    'design_status_changed',
-
-                previousStatus:
-                    $previousDesignStatus,
-
-                description:
-                    "Design status changed from {$previousDesignStatus} to {$newDesignStatus} after a design group was deleted.",
-
-                itemId:
-                    $item->id
-            );
+$order->addHistory(
+    $activityType->id,
+    $newDesignStatus,
+    $previousDesignStatus,
+    "Design status changed from {$previousDesignStatus} to {$newDesignStatus} after a design group was deleted.",
+    null,
+    null,
+    $item->id
+);
         }
 
         return response()->json([

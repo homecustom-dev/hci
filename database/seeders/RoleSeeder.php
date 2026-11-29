@@ -25,7 +25,7 @@ class RoleSeeder extends Seeder
             'finance_area',
             'admin_cabang',
             'admin_editing',
-            'admin_editing',
+            'admin_printing',
             'support',
         ];
 
@@ -42,7 +42,7 @@ class RoleSeeder extends Seeder
             ['email' => 'owner@hci.local'],
             [
                 'name' => 'Owner HCI',
-                'password' => '123456',
+                'password' => '12345678',
             ]
         );
 
