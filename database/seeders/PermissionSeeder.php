@@ -496,6 +496,13 @@ class PermissionSeeder extends Seeder
             'recruitment.update',
 
             'sales.view',
+            'sales.create',
+            'sales.update',
+            
+                // Production / Printing
+    'production.view',
+    'production.update',
+    
 
             'finance.view',
             'finance.request',
