@@ -150,6 +150,16 @@ class PermissionSeeder extends Seeder
             'sales.update',
             'sales.delete',
 
+            // Design
+'design.view',
+'design.create',
+'design.update',
+
+// Production / Printing
+'production.view',
+'production.create',
+'production.update',
+
             // Procurement
             'procurement.view',
             'procurement.create',
@@ -590,6 +600,11 @@ class PermissionSeeder extends Seeder
             'sales.create',
             'sales.update',
 
+                // Design
+    'design.view',
+    'design.create',
+    'design.update',
+
             // Design / Dokumen
             'documents.view',
             'documents.create',
@@ -609,10 +624,10 @@ class PermissionSeeder extends Seeder
             // Master Produk
             'inventory.view',
 
-            // Order
-            'sales.view',
-            'sales.update',
-
+                // Production / Printing
+    'production.view',
+    'production.update',
+    
             // Dokumen
             'documents.view',
 
