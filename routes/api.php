@@ -298,6 +298,12 @@ Route::patch(
     'ecommerce/orders/{order}/items/{item}/production-status',
     [EcommerceOrderController::class, 'updateProductionStatus']
 );
+// BATALKAN ORDER
+Route::post(
+    'ecommerce/orders/{order}/cancel',
+    [EcommerceOrderController::class, 'cancel']
+);
+
 
     Route::prefix('attendance/requests')
     ->name('attendance.requests.')
