@@ -101,7 +101,7 @@ class EcommerceOrderController extends Controller
         $orders = $query
             ->latest()
             ->paginate(
-                $request->integer('per_page', 10)
+                $request->integer('per_page', 500)
             );
 
         return response()->json([
