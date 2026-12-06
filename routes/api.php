@@ -1968,6 +1968,12 @@ Route::apiResource(
     'show',
     'destroy',
 ]);
+// DAFTAR ITEM PROSES PRODUKSI
+Route::get(
+    'ecommerce/production-items',
+    [EcommerceOrderController::class, 'productionItems']
+);
+
 });
 
 });

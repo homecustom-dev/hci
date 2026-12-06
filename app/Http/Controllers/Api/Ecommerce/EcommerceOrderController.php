@@ -101,7 +101,7 @@ class EcommerceOrderController extends Controller
         $orders = $query
             ->latest()
             ->paginate(
-                $request->integer('per_page', 20)
+                $request->integer('per_page', 10)
             );
 
         return response()->json([
@@ -1790,4 +1790,79 @@ $imported++;
             ]
         );
     }
+
+/**
+ * GET /api/ecommerce/production-items
+ *
+ * Daftar item yang sedang dalam proses produksi.
+ * Pagination dihitung berdasarkan item, bukan order.
+ */
+public function productionItems(Request $request)
+{
+    $validated = $request->validate([
+        'page' => ['nullable', 'integer', 'min:1'],
+        'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+        'search' => ['nullable', 'string', 'max:150'],
+    ]);
+
+    $query = EcommerceOrderItem::query()
+        ->with([
+            'order',
+            'product.category',
+            'category',
+        ])
+        ->where('production_status', 'proses_produksi')
+        ->whereHas('order');
+
+    // Pencarian berdasarkan data item dan order.
+    if (!empty($validated['search'])) {
+        $search = trim($validated['search']);
+        $keyword = "%{$search}%";
+
+        $query->where(function ($q) use ($keyword) {
+            $q->where('product_name', 'ilike', $keyword)
+                ->orWhere('product_sku', 'ilike', $keyword)
+                ->orWhereHas('order', function ($orderQuery) use ($keyword) {
+                    $orderQuery
+                        ->where('order_number', 'ilike', $keyword)
+                        ->orWhere('customer_name', 'ilike', $keyword)
+                        ->orWhere('store_name', 'ilike', $keyword)
+                        ->orWhere('marketplace', 'ilike', $keyword);
+                });
+        });
+    }
+
+    // Pagination benar-benar pada tabel order items.
+    $items = $query
+        ->whereHas('order')
+        ->orderByDesc('updated_at')
+        ->orderByDesc('id')
+        ->paginate(
+            $validated['per_page'] ?? 10
+        );
+
+    /*
+     * Bentuk response dibuat kompatibel dengan frontend
+     * yang saat ini membaca order.items.
+     *
+     * Satu baris hasil pagination = satu order item.
+     */
+    $items->getCollection()->transform(function ($item) {
+        $order = $item->order;
+
+        $orderData = $order->toArray();
+        $orderData['items'] = [
+            $item->toArray(),
+        ];
+
+        return $orderData;
+    });
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Data item produksi berhasil diambil.',
+        'data' => $items,
+    ]);
+}
+
 }
