@@ -18,98 +18,127 @@ class EcommerceOrderController extends Controller
      *
      * LIST ORDER
      */
-    public function index(Request $request)
-    {
-        /*
-        |--------------------------------------------------------------------------
-        | QUERY DASAR
-        |--------------------------------------------------------------------------
-        */
 
-        $query = EcommerceOrder::with([
-            'items.product.category',
-            'items.category',
-        ]);
+/**
+ * GET /api/ecommerce/orders
+ *
+ * LIST ORDER
+ */
+public function index(Request $request)
+{
+    $validated = $request->validate([
+        'marketplace' => ['nullable', 'string'],
+        'status' => ['nullable', 'string'],
+        'production_status' => ['nullable', 'string'],
+        'search' => ['nullable', 'string', 'max:150'],
+        'page' => ['nullable', 'integer', 'min:1'],
+        'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+    ]);
 
-        /*
-        |--------------------------------------------------------------------------
-        | FILTER MARKETPLACE
-        |--------------------------------------------------------------------------
-        */
+    /*
+    |--------------------------------------------------------------------------
+    | QUERY DASAR
+    |--------------------------------------------------------------------------
+    */
 
-        if ($request->filled('marketplace')) {
-            $query->where(
-                'marketplace',
-                $request->marketplace
-            );
-        }
+    $query = EcommerceOrder::with([
+        'items.product.category',
+        'items.category',
+    ]);
 
-        /*
-        |--------------------------------------------------------------------------
-        | FILTER STATUS
-        |--------------------------------------------------------------------------
-        */
+    /*
+    |--------------------------------------------------------------------------
+    | FILTER MARKETPLACE
+    |--------------------------------------------------------------------------
+    */
 
-        if ($request->filled('status')) {
-            $query->where(
-                'order_status',
-                $request->status
-            );
-        }
-
-        if ($request->filled('production_status')) {
-            $query->where(
-                'production_status',
-                $request->production_status
-            );
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | SEARCH
-        |--------------------------------------------------------------------------
-        */
-
-        if ($request->filled('search')) {
-            $search = trim($request->search);
-
-            $query->where(function ($q) use ($search) {
-                $q->where(
-                    'order_number',
-                    'ilike',
-                    "%{$search}%"
-                )
-                    ->orWhere(
-                        'customer_name',
-                        'ilike',
-                        "%{$search}%"
-                    )
-                    ->orWhere(
-                        'product_name',
-                        'ilike',
-                        "%{$search}%"
-                    );
-            });
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | PAGINATION
-        |--------------------------------------------------------------------------
-        */
-
-        $orders = $query
-            ->latest()
-            ->paginate(
-                $request->integer('per_page', 500)
-            );
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Data order berhasil diambil.',
-            'data' => $orders,
-        ]);
+    if (!empty($validated['marketplace'])) {
+        $query->where(
+            'marketplace',
+            $validated['marketplace']
+        );
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | FILTER STATUS ORDER
+    |--------------------------------------------------------------------------
+    */
+
+    if (!empty($validated['status'])) {
+        $query->where(
+            'order_status',
+            $validated['status']
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | FILTER STATUS PRODUKSI
+    |--------------------------------------------------------------------------
+    */
+
+    if (!empty($validated['production_status'])) {
+        $query->where(
+            'production_status',
+            $validated['production_status']
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | SEARCH
+    |--------------------------------------------------------------------------
+    */
+
+    if (!empty($validated['search'])) {
+        $search = trim($validated['search']);
+        $keyword = "%{$search}%";
+
+        $query->where(function ($q) use ($keyword) {
+            $q->where('order_number', 'ilike', $keyword)
+                ->orWhere('customer_name', 'ilike', $keyword)
+                ->orWhere('product_name', 'ilike', $keyword)
+                ->orWhere('store_name', 'ilike', $keyword)
+                ->orWhere('marketplace', 'ilike', $keyword);
+        });
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | URUTAN TANGGAL ORDER MARKETPLACE
+    |--------------------------------------------------------------------------
+    |
+    | FIFO:
+    | 1. Tanggal order paling lama.
+    | 2. Tanggal order terbaru.
+    | 3. Jika tanggal sama, gunakan created_at.
+    | 4. Tanggal order NULL diletakkan paling bawah.
+    |
+    */
+
+    $perPage = $validated['per_page'] ?? 10;
+
+    $orders = $query
+        ->orderByRaw('ordered_at ASC NULLS LAST')
+        ->orderBy('created_at', 'ASC')
+        ->orderBy('id', 'ASC')
+        ->paginate($perPage)
+        ->withQueryString();
+
+    /*
+    |--------------------------------------------------------------------------
+    | RESPONSE
+    |--------------------------------------------------------------------------
+    */
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Data order berhasil diambil.',
+        'data' => $orders,
+    ]);
+}
+
 
     /**
      * GET /api/ecommerce/orders/{id}
